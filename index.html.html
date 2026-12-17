@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin CMS | Suraj Kumar Portfolio</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--a:#4d7cff;--v:#8b5cf6;--ok:#10b981;--err:#ef4444}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:1.2rem;line-height:1.5}
+.container{max-width:1300px;margin:0 auto}
+.login-box{max-width:420px;margin:5rem auto;background:var(--card);padding:2.2rem;border-radius:24px;box-shadow:0 10px 30px -5px rgba(0,0,0,.12);text-align:center}
+.login-box h2{margin-bottom:.4rem;font-size:1.7rem}
+.login-box p{color:var(--mut);margin-bottom:1.5rem;font-size:.85rem}
+.field{margin-bottom:1rem;text-align:left}
+.field label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.3rem;color:#334155}
+input,textarea,select{width:100%;padding:.7rem .9rem;border:1px solid #cbd5e1;border-radius:12px;font-size:.9rem;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 3px rgba(77,124,255,.18)}
+textarea{resize:vertical;min-height:70px}
+button{background:var(--ink);color:#fff;border:none;padding:.65rem 1.3rem;border-radius:40px;font-weight:500;cursor:pointer;font-size:.85rem;transition:.2s}
+button:hover{filter:brightness(1.1)}
+button.primary{background:linear-gradient(90deg,var(--a),var(--v))}
+button.danger{background:var(--err)}
+button.ok{background:var(--ok)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button:disabled{opacity:.6;cursor:progress}
+.error{color:var(--err);margin-top:.8rem;font-size:.85rem}
+/* Panel */
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:2px solid var(--line)}
+.topbar h1{font-size:1.5rem}
+.pill{background:var(--line);padding:.3rem .8rem;border-radius:40px;font-size:.75rem}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.tab{padding:.55rem 1.1rem;border-radius:40px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:.82rem;font-weight:500;transition:.2s}
+.tab.active{background:linear-gradient(90deg,var(--a),var(--v));color:#fff;border-color:transparent}
+.panel{display:none;animation:fade .25s}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:20px;padding:1.4rem;border:1px solid var(--line);margin-bottom:1.2rem}
+.card h3{font-size:1.05rem;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+/* repeaters */
+.rep-item{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:.8rem;position:relative}
+.rep-item .del{position:absolute;top:.6rem;right:.6rem;background:#fee2e2;color:#b91c1c;padding:.25rem .7rem;font-size:.72rem;border-radius:20px}
+.rep-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.rep-head h4{font-size:.9rem;color:var(--mut)}
+.tag-row{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem}
+.tag-chip{background:#eef2ff;color:#4d7cff;padding:.25rem .7rem;border-radius:20px;font-size:.78rem;display:inline-flex;align-items:center;gap:.3rem}
+.tag-chip button{background:transparent;color:#4d7cff;padding:0;font-size:1rem;line-height:1}
+.add-btn{background:#eef2ff;color:#4d7cff;border:1px dashed #c7d2fe;width:100%;padding:.6rem;border-radius:12px;font-size:.82rem;cursor:pointer}
+.add-btn:hover{background:#e0e7ff}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{text-align:left;padding:.8rem;background:#f8fafc;border-bottom:1px solid var(--line);font-weight:600}
+td{padding:.8rem;border-bottom:1px solid #f1f5f9;vertical-align:top}
+tr:hover{background:#fefce8}
+.msg-prev{max-width:300px;white-space:pre-wrap;word-break:break-word}
+.ts{font-size:.72rem;color:var(--mut);white-space:nowrap}
+.save-bar{position:sticky;bottom:0;background:rgba(241,245,249,.95);backdrop-filter:blur(8px);padding:.8rem;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:.6rem;z-index:10;border-radius:14px}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#0f172a;color:#fff;padding:.8rem 1.3rem;border-radius:14px;font-size:.85rem;opacity:0;visibility:hidden;transition:.3s;z-index:999}
+.toast.show{opacity:1;visibility:visible}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #cbd5e1;border-top-color:var(--a);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- LOGIN -->
+<div id="loginView">
+  <div class="login-box">
+    <h2>🔐 Admin Login</h2>
+    <p>Authorized administrators only</p>
+    <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="admin@yourdomain.com"></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••"></div>
+    <button class="primary" id="loginBtn" style="width:100%">Login to Dashboard</button>
+    <div id="errorMsg" class="error"></div>
+  </div>
+</div>
+
+<!-- PANEL -->
+<div id="panelView" style="display:none">
+  <div class="topbar">
+    <div><h1>⚙️ Portfolio CMS</h1><span class="pill">srj-source</span></div>
+    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <span class="pill" id="userEmailDisplay">—</span>
+      <button class="ghost" id="refreshBtn">↻ Reload</button>
+      <button class="danger" id="logoutBtn">🚪 Logout</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="messages">📬 Messages</div>
+    <div class="tab" data-tab="hero">🏠 Hero</div>
+    <div class="tab" data-tab="about">👤 About</div>
+    <div class="tab" data-tab="skills">⚡ Skills</div>
+    <div class="tab" data-tab="projects">💼 Projects</div>
+    <div class="tab" data-tab="education">🎓 Education</div>
+    <div class="tab" data-tab="interests">✨ Interests</div>
+    <div class="tab" data-tab="contact">📇 Contact</div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="panel active" id="panel-messages">
+    <div class="card">
+      <h3>📬 Contact Messages <span class="pill" id="totalCount">0</span></h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Received</th><th></th></tr></thead>
+          <tbody id="messagesTableBody"><tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--mut)">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="panel" id="panel-hero">
+    <div class="card">
+      <h3>🏠 Hero Section</h3>
+      <div class="field"><label>First name line</label><input id="heroLine1" maxlength="40"></div>
+      <div class="field"><label>Last name line</label><input id="heroLine2" maxlength="40"></div>
+      <div class="field"><label>Role / tagline</label><input id="heroRole" maxlength="160"></div>
+      <div class="field"><label>Quote / subtitle</label><textarea id="heroQuote" maxlength="300"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label>Primary button text</label><input id="heroBtn1Text" maxlength="40"></div>
+        <div class="field"><label>Primary button link</label><input id="heroBtn1Link" maxlength="200"></div>
+        <div class="field"><label>Secondary button text</label><input id="heroBtn2Text" maxlength="40"></div>
+        <div class="field"><label>Secondary button link</label><input id="heroBtn2Link" maxlength="200"></div>
+      </div>
+      <div class="field"><label>Floating keyword chips (comma-separated)</label><input id="heroKeywords" placeholder="AI/ML, React, Python, Three.js, GSAP"></div>
+    </div>
+    <div class="save-bar"><button class="primary" data-save="hero">💾 Save Hero</button></div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="panel" id="panel-about">
+    <div class="card">
+      <h3>👤 About Section</h3>
+      <div class="field"><label>Intro paragraph (large text)</label><textarea id="aboutIntro" maxlength="400"></textarea></div>
+      <div class="field"><label>Paragraph 2</label><textarea id="aboutP2" maxlength="400"></textarea></div>
+      <div class="field"><label>Paragraph 3</label><textarea id="aboutP3" maxlength="400"></textarea></div>
+      <div class="field">
+        <label>Bullet points</label>
+        <div id="aboutBullets"></div>
+        <button class="add-btn" data-add="bullet">+ Add bullet</button>
+      </div>
+      <div class="field"><label>Portrait image URL (optional)</label><input id="aboutPortrait" placeholder="portrait_transparent.svg"></div>
+    </div>
+    <div class="save-bar"><button class="primary" data-save="about">💾 Save About</button></div>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="panel" id="panel-skills">
+    <div class="card">
+      <h3>⚡ Skills</h3>
+      <div id="skillsRepeater"></div>
+      <button class="add-btn" data-add="skill">+ Add skill category</button>
+    </div>
+    <div class="save-bar"><button class="primary" data-save="skills">💾 Save Skills</button></div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="panel" id="panel-projects">
+    <div class="card">
+      <h3>💼 Projects</h3>
+      <div id="projectsRepeater"></div>
+      <button class="add-btn" data-add="project">+ Add project</button>
+    </div>
+    <div class="save-bar"><button class="primary" data-save="projects">💾 Save Projects</button></div>
+  </div>
+
+  <!-- EDUCATION -->
+  <div class="panel" id="panel-education">
+    <div class="card">
+      <h3>🎓 Education</h3>
+      <div id="educationRepeater"></div>
+      <button class="add-btn" data-add="education">+ Add education entry</button>
+    </div>
+    <div class="save-bar"><button class="primary" data-save="education">💾 Save Education</button></div>
+  </div>
+
+  <!-- INTERESTS -->
+  <div class="panel" id="panel-interests">
+    <div class="card">
+      <h3>✨ Interests (marquee items)</h3>
+      <div id="interestsRepeater"></div>
+      <button class="add-btn" data-add="interest">+ Add interest</button>
+    </div>
+    <div class="save-bar"><button class="primary" data-save="interests">💾 Save Interests</button></div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="panel" id="panel-contact">
+    <div class="card">
+      <h3>📇 Contact & Social Links</h3>
+      <div class="field"><label>Email address</label><input id="contactEmail" type="email"></div>
+      <div class="field"><label>Contact heading</label><input id="contactHeading" maxlength="140"></div>
+      <div class="field">
+        <label>Social links</label>
+        <div id="socialRepeater"></div>
+        <button class="add-btn" data-add="social">+ Add social link</button>
+      </div>
+    </div>
+    <div class="save-bar"><button class="primary" data-save="contact">💾 Save Contact</button></div>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { getFirestore, collection, getDocs, deleteDoc, doc, orderBy, query, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyA0SW39NTZ6aQY_mQJvTZreIh5tjnQuk1U",
+  authDomain: "fir-2c48f.firebaseapp.com",
+  databaseURL: "https://fir-2c48f-default-rtdb.firebaseio.com",
+  projectId: "fir-2c48f",
+  storageBucket: "fir-2c48f.firebasestorage.app",
+  messagingSenderId: "607941197741",
+  appId: "1:607941197741:web:866fd33a747ccc6a50ab24"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const toast = $('#toast');
+let toastT;
+function showToast(msg, ok=true){
+  toast.textContent = msg;
+  toast.style.background = ok ? '#0f172a' : '#b91c1c';
+  toast.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>toast.classList.remove('show'), 2800);
+}
+const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ============ AUTH ============ */
+$('#loginBtn').addEventListener('click', async () => {
+  const email = $('#loginEmail').value.trim();
+  const pass = $('#loginPassword').value;
+  if(!email || !pass){ $('#errorMsg').textContent = 'Enter email and password.'; return; }
+  $('#errorMsg').textContent = '';
+  const btn = $('#loginBtn');
+  btn.disabled = true; btn.textContent = 'Logging in…';
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(err){
+    let m = 'Login failed: ';
+    if(err.code === 'auth/user-not-found') m += 'No account found.';
+    else if(err.code === 'auth/wrong-password') m += 'Incorrect password.';
+    else if(err.code === 'auth/invalid-email') m += 'Invalid email.';
+    else m += err.message;
+    $('#errorMsg').textContent = m;
+    btn.disabled = false; btn.textContent = 'Login to Dashboard';
+  }
+});
+$('#loginPassword').addEventListener('keypress', e => { if(e.key === 'Enter') $('#loginBtn').click(); });
+$('#logoutBtn').addEventListener('click', () => signOut(auth));
+$('#refreshBtn').addEventListener('click', () => { if(auth.currentUser){ loadMessages(); loadPortfolio(); showToast('Reloaded'); } });
+
+onAuthStateChanged(auth, async user => {
+  if(user){
+    $('#loginView').style.display = 'none';
+    $('#panelView').style.display = 'block';
+    $('#userEmailDisplay').textContent = user.email;
+    await Promise.all([loadMessages(), loadPortfolio()]);
+  } else {
+    $('#loginView').style.display = 'block';
+    $('#panelView').style.display = 'none';
+    $('#loginEmail').value = ''; $('#loginPassword').value = '';
+    $('#errorMsg').textContent = '';
+    $('#loginBtn').disabled = false; $('#loginBtn').textContent = 'Login to Dashboard';
+  }
+});
+
+/* ============ TABS ============ */
+$$('.tab').forEach(t => t.addEventListener('click', () => {
+  $$('.tab').forEach(x => x.classList.remove('active'));
+  $$('.panel').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  $('#panel-' + t.dataset.tab).classList.add('active');
+}));
+
+/* ============ MESSAGES ============ */
+async function loadMessages(){
+  const tb = $('#messagesTableBody');
+  tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem"><span class="spinner"></span>Loading…</td></tr>';
+  try {
+    const q = query(collection(db, 'messages'), orderBy('timestamp', 'desc'));
+    const snap = await getDocs(q);
+    const rows = [];
+    snap.forEach(d => {
+      const x = d.data();
+      let dt = '—';
+      if(x.timestamp){
+        try { dt = (x.timestamp.toDate ? x.timestamp.toDate() : new Date(x.timestamp.seconds*1000)).toLocaleString(); }
+        catch(e){ dt = 'Invalid'; }
+      }
+      rows.push({ id: d.id, name: x.name||'Anonymous', email: x.email||'—', subject: x.subject||'—', message: x.message||'', dt });
+    });
+    $('#totalCount').textContent = rows.length;
+    if(!rows.length){
+      tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--mut)">📭 No messages yet.</td></tr>';
+      return;
+    }
+    tb.innerHTML = rows.map((m,i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td><strong>${esc(m.name)}</strong></td>
+        <td><a href="mailto:${esc(m.email)}" style="color:#2563eb">${esc(m.email)}</a></td>
+        <td>${esc(m.subject)}</td>
+        <td class="msg-prev">${esc(m.message).replace(/\n/g,'<br>')}</td>
+        <td class="ts">${m.dt}</td>
+        <td><button class="danger" data-del="${m.id}" data-name="${esc(m.name)}" style="padding:.3rem .8rem;font-size:.72rem">🗑</button></td>
+      </tr>`).join('');
+    $$('[data-del]').forEach(b => b.addEventListener('click', async () => {
+      if(!confirm(`Delete message from "${b.dataset.name}"?`)) return;
+      try { await deleteDoc(doc(db, 'messages', b.dataset.del)); await loadMessages(); showToast('Deleted'); }
+      catch(e){ showToast('Delete failed: '+e.message, false); }
+    }));
+  } catch(e){
+    tb.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#b91c1c">⚠️ ${esc(e.message)}</td></tr>`;
+  }
+}
+
+/* ============ PORTFOLIO DATA MODEL ============ */
+let P = {}; // loaded portfolio doc
+
+const DEFAULT_P = {
+  hero: {
+    line1: 'SURAJ', line2: 'KUMAR',
+    role: 'Full-Stack Developer · AI/ML Enthusiast · Creative Technologist',
+    quote: 'Building intelligent digital experiences at the intersection of code, creativity, and technology.',
+    btn1Text: 'Explore My Work', btn1Link: '#projects',
+    btn2Text: 'Get In Touch', btn2Link: '#contact',
+    keywords: ['AI/ML','React','Python','Three.js','GSAP']
+  },
+  about: {
+    intro: 'I’m Suraj Kumar, an undergraduate student at IIT Roorkee, passionate about building intelligent applications and immersive digital experiences.',
+    p2: 'I work across full-stack development, artificial intelligence, machine learning, computer vision, and creative frontend development.',
+    p3: 'I enjoy transforming complex ideas into practical applications through technology, creativity, and thoughtful design.',
+    bullets: [
+      'Combining engineering with creative, interactive design',
+      'Building responsive and user-focused web experiences',
+      'Applying AI/ML concepts to practical applications',
+      'Working across frontend, backend, data, and deployment'
+    ],
+    portrait: 'portrait_transparent.svg'
+  },
+  skills: [
+    { category:'Programming', tags:['Python','JavaScript','C','SQL'] },
+    { category:'Frontend', tags:['HTML','CSS','React.js','Three.js','GSAP'] },
+    { category:'Backend', tags:['Django','Firebase','FastAPI'] },
+    { category:'AI/ML', tags:['Scikit-learn','PyTorch'] },
+    { category:'Computer Vision', tags:['OpenCV','YOLO','Mediapipe'] },
+    { category:'Generative AI', tags:['LLMs','Embeddings','RAG','Vector Databases'] },
+    { category:'Data Analytics', tags:['NumPy','Pandas','Matplotlib','Seaborn'] },
+    { category:'Tools & Deployment', tags:['Docker','AWS','Git','GitHub','VS Code'] }
+  ],
+  projects: [
+    { title:'Live Tic-Tac-Toe', category:'AI · Multiplayer · Real-Time', desc:'Interactive multiplayer Tic-Tac-Toe game with AI integration, randomized game reactions, real-time gameplay, and engaging UI.', gif:'https://srj-source.github.io/srj-portfolio/project3.gif', link:'' },
+    { title:'Heart Flip Memory Game', category:'Multiplayer · Animation · Real-Time', desc:'Multiplayer memory-card game featuring animated UI, interactive gameplay, real-time synchronization, and responsive design.', gif:'https://srj-source.github.io/srj-portfolio/game-flip.gif', link:'' },
+    { title:'3D Portfolio', category:'Three.js · GSAP · 3D Web', desc:'Immersive interactive portfolio with animations, 3D visual effects, transitions, and interactive elements.', gif:'', link:'' },
+    { title:'College Website', category:'HTML · CSS · Responsive Design', desc:'Responsive college website with structured navigation, clean layouts, organized information, and accessible content presentation.', gif:'https://srj-source.github.io/srj-portfolio/project2.gif', link:'' },
+    { title:'IITR Traffic Monitoring & Intelligence', category:'Python · OpenCV · YOLO · ByteTrack · Computer Vision', desc:'Real-time traffic monitoring system for vehicle detection, tracking, speed estimation, vehicle counting, traffic density analysis, and visual analytics.', gif:'', link:'' },
+    { title:'AI Medicine Counter', category:'Python · OpenCV · Image Processing · Tkinter', desc:'Computer vision-based medicine counting application that detects and counts tablets and capsules from images or webcam captures using image segmentation, contour detection, watershed, and morphological operations.', gif:'', link:'' },
+    { title:'Tool Nest', category:'AI · Web Application', desc:'A modern responsive platform integrating AI-based functionality with a clean, organized interface and multiple useful digital tools.', gif:'https://srj-source.github.io/srj-portfolio/project1.gif', link:'' }
+  ],
+  education: [
+    { school:'Indian Institute of Technology Roorkee', detail:'Undergraduate Chemical Science Program · Currently pursuing' },
+    { school:'COCAS, Patna', detail:'Intermediate · PCMB' },
+    { school:'Gyan Bharti', detail:'School Education' }
+  ],
+  interests: [
+    'Artificial Intelligence & Machine Learning','Full-Stack Development','Computer Vision','Generative AI',
+    'Interactive Web Applications','3D Web Development','Game Development','Creative Technology'
+  ],
+  contact: {
+    email: 'srj8000bpc@gmail.com',
+    heading: 'Have an idea? Let’s build something extraordinary.',
+    socials: [
+      { label:'GitHub', url:'https://github.com/srj-source', handle:'github.com/srj-source', icon:'github' },
+      { label:'LinkedIn', url:'https://linkedin.com/in/suraj-kumar-256a6b41b/', handle:'suraj-kumar-256a6b41b', icon:'linkedin' },
+      { label:'Portfolio', url:'https://srj-source.github.io', handle:'srj-source.github.io', icon:'globe' }
+    ]
+  }
+};
+
+async function loadPortfolio(){
+  try {
+    const ref = doc(db, 'portfolio', 'main');
+    const snap = await getDoc(ref);
+    P = snap.exists() ? { ...DEFAULT_P, ...snap.data() } : JSON.parse(JSON.stringify(DEFAULT_P));
+    renderAllPanels();
+  } catch(e){
+    console.error(e);
+    showToast('Failed to load portfolio: ' + e.message, false);
+  }
+}
+
+/* ============ REPEATER HELPERS ============ */
+function tagInputHTML(value){
+  return `<div class="tag-row" data-tags>
+    ${value.map(t => `<span class="tag-chip">${esc(t)} <button type="button" data-rmtag>×</button></span>`).join('')}
+  </div>
+  <div style="display:flex;gap:.4rem;margin-top:.4rem">
+    <input data-taginput placeholder="Add tag…" style="flex:1" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}">
+    <button type="button" data-addtag style="padding:.4rem .9rem;font-size:.78rem">Add</button>
+  </div>`;
+}
+function bindTagInput(root){
+  const row = root.querySelector('[data-tags]');
+  const input = root.querySelector('[data-taginput]');
+  const addBtn = root.querySelector('[data-addtag]');
+  function refresh(){ row.innerHTML = [...row.children].map(c => c.outerHTML).join(''); }
+  function add(){
+    const v = input.value.trim();
+    if(!v) return;
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.innerHTML = `${esc(v)} <button type="button" data-rmtag>×</button>`;
+    row.appendChild(chip);
+    input.value = '';
+    bindChips();
+  }
+  function bindChips(){
+    row.querySelectorAll('[data-rmtag]').forEach(b => b.onclick = () => b.parentElement.remove());
+  }
+  addBtn.onclick = add;
+  bindChips();
+}
+function getTags(root){
+  return [...root.querySelectorAll('[data-tags] .tag-chip')].map(c => c.childNodes[0].textContent.trim());
+}
+
+/* ============ RENDER PANELS ============ */
+function renderAllPanels(){
+  renderHero(); renderAbout(); renderSkills(); renderProjects();
+  renderEducation(); renderInterests(); renderContact();
+}
+
+function renderHero(){
+  const h = P.hero;
+  $('#heroLine1').value = h.line1;
+  $('#heroLine2').value = h.line2;
+  $('#heroRole').value = h.role;
+  $('#heroQuote').value = h.quote;
+  $('#heroBtn1Text').value = h.btn1Text;
+  $('#heroBtn1Link').value = h.btn1Link;
+  $('#heroBtn2Text').value = h.btn2Text;
+  $('#heroBtn2Link').value = h.btn2Link;
+  $('#heroKeywords').value = (h.keywords||[]).join(', ');
+}
+
+function renderAbout(){
+  const a = P.about;
+  $('#aboutIntro').value = a.intro;
+  $('#aboutP2').value = a.p2;
+  $('#aboutP3').value = a.p3;
+  $('#aboutPortrait').value = a.portrait || '';
+  const rep = $('#aboutBullets');
+  rep.innerHTML = (a.bullets||[]).map((b,i) => `
+    <div class="rep-item" data-bullet>
+      <button class="del" data-rm>Remove</button>
+      <input value="${esc(b)}" data-bullet-input placeholder="Bullet text">
+    </div>`).join('');
+  bindBulletRemoves();
+}
+function bindBulletRemoves(){
+  $$('#aboutBullets [data-rm]').forEach(b => b.onclick = () => b.parentElement.remove());
+}
+
+function renderSkills(){
+  const rep = $('#skillsRepeater');
+  rep.innerHTML = P.skills.map((s,i) => `
+    <div class="rep-item" data-skill>
+      <button class="del" data-rm>Remove</button>
+      <div class="field"><label>Category</label><input data-cat value="${esc(s.category)}"></div>
+      <div class="field"><label>Tags</label>${tagInputHTML(s.tags||[])}</div>
+    </div>`).join('');
+  rep.querySelectorAll('[data-skill]').forEach(el => {
+    el.querySelector('[data-rm]').onclick = () => el.remove();
+    bindTagInput(el);
+  });
+}
+
+function renderProjects(){
+  const rep = $('#projectsRepeater');
+  rep.innerHTML = P.projects.map((p,i) => `
+    <div class="rep-item" data-project>
+      <button class="del" data-rm>Remove</button>
+      <div class="rep-head"><h4>Project #${i+1}</h4></div>
+      <div class="grid2">
+        <div class="field"><label>Title</label><input data-title value="${esc(p.title)}"></div>
+        <div class="field"><label>Category / tech line</label><input data-cat value="${esc(p.category)}"></div>
+      </div>
+      <div class="field"><label>Description</label><textarea data-desc>${esc(p.desc)}</textarea></div>
+      <div class="grid2">
+        <div class="field"><label>GIF / image URL</label><input data-gif value="${esc(p.gif||'')}"></div>
+        <div class="field"><label>External link (optional)</label><input data-link value="${esc(p.link||'')}"></div>
+      </div>
+    </div>`).join('');
+  rep.querySelectorAll('[data-project]').forEach(el => {
+    el.querySelector('[data-rm]').onclick = () => el.remove();
+  });
+}
+
+function renderEducation(){
+  const rep = $('#educationRepeater');
+  rep.innerHTML = P.education.map(e => `
+    <div class="rep-item" data-edu>
+      <button class="del" data-rm>Remove</button>
+      <div class="field"><label>Institution</label><input data-school value="${esc(e.school)}"></div>
+      <div class="field"><label>Detail</label><input data-detail value="${esc(e.detail)}"></div>
+    </div>`).join('');
+  rep.querySelectorAll('[data-edu]').forEach(el => {
+    el.querySelector('[data-rm]').onclick = () => el.remove();
+  });
+}
+
+function renderInterests(){
+  const rep = $('#interestsRepeater');
+  rep.innerHTML = P.interests.map(v => `
+    <div class="rep-item" data-interest>
+      <button class="del" data-rm>Remove</button>
+      <input data-interest-input value="${esc(v)}">
+    </div>`).join('');
+  rep.querySelectorAll('[data-interest]').forEach(el => {
+    el.querySelector('[data-rm]').onclick = () => el.remove();
+  });
+}
+
+function renderContact(){
+  const c = P.contact;
+  $('#contactEmail').value = c.email;
+  $('#contactHeading').value = c.heading;
+  const rep = $('#socialRepeater');
+  rep.innerHTML = (c.socials||[]).map(s => `
+    <div class="rep-item" data-social>
+      <button class="del" data-rm>Remove</button>
+      <div class="grid2">
+        <div class="field"><label>Label</label><input data-label value="${esc(s.label)}"></div>
+        <div class="field"><label>Icon (lucide name)</label><input data-icon value="${esc(s.icon||'globe')}"></div>
+        <div class="field"><label>URL</label><input data-url value="${esc(s.url)}"></div>
+        <div class="field"><label>Handle / display text</label><input data-handle value="${esc(s.handle||'')}"></div>
+      </div>
+    </div>`).join('');
+  rep.querySelectorAll('[data-social]').forEach(el => {
+    el.querySelector('[data-rm]').onclick = () => el.remove();
+  });
+}
+
+/* ============ ADD BUTTONS ============ */
+$('[data-add="bullet"]').onclick = () => {
+  const rep = $('#aboutBullets');
+  const div = document.createElement('div');
+  div.className = 'rep-item'; div.setAttribute('data-bullet','');
+  div.innerHTML = `<button class="del" data-rm>Remove</button><input data-bullet-input placeholder="Bullet text">`;
+  rep.appendChild(div);
+  div.querySelector('[data-rm]').onclick = () => div.remove();
+};
+$('[data-add="skill"]').onclick = () => {
+  const rep = $('#skillsRepeater');
+  const div = document.createElement('div');
+  div.className = 'rep-item'; div.setAttribute('data-skill','');
+  div.innerHTML = `<button class="del" data-rm>Remove</button>
+    <div class="field"><label>Category</label><input data-cat placeholder="e.g. Languages"></div>
+    <div class="field"><label>Tags</label>${tagInputHTML([])}</div>`;
+  rep.appendChild(div);
+  div.querySelector('[data-rm]').onclick = () => div.remove();
+  bindTagInput(div);
+};
+$('[data-add="project"]').onclick = () => {
+  const rep = $('#projectsRepeater');
+  const div = document.createElement('div');
+  div.className = 'rep-item'; div.setAttribute('data-project','');
+  div.innerHTML = `<button class="del" data-rm>Remove</button>
+    <div class="grid2">
+      <div class="field"><label>Title</label><input data-title></div>
+      <div class="field"><label>Category</label><input data-cat></div>
+    </div>
+    <div class="field"><label>Description</label><textarea data-desc></textarea></div>
+    <div class="grid2">
+      <div class="field"><label>GIF URL</label><input data-gif></div>
+      <div class="field"><label>External link</label><input data-link></div>
+    </div>`;
+  rep.appendChild(div);
+  div.querySelector('[data-rm]').onclick = () => div.remove();
+};
+$('[data-add="education"]').onclick = () => {
+  const rep = $('#educationRepeater');
+  const div = document.createElement('div');
+  div.className = 'rep-item'; div.setAttribute('data-edu','');
+  div.innerHTML = `<button class="del" data-rm>Remove</button>
+    <div class="field"><label>Institution</label><input data-school></div>
+    <div class="field"><label>Detail</label><input data-detail></div>`;
+  rep.appendChild(div);
+  div.querySelector('[data-rm]').onclick = () => div.remove();
+};
+$('[data-add="interest"]').onclick = () => {
+  const rep = $('#interestsRepeater');
+  const div = document.createElement('div');
+  div.className = 'rep-item'; div.setAttribute('data-interest','');
+  div.innerHTML = `<button class="del" data-rm>Remove</button><input data-interest-input>`;
+  rep.appendChild(div);
+  div.querySelector('[data-rm]').onclick = () => div.remove();
+};
+$('[data-add="social"]').onclick = () => {
+  const rep = $('#socialRepeater');
+  const div = document.createElement('div');
+  div.className = 'rep-item'; div.setAttribute('data-social','');
+  div.innerHTML = `<button class="del" data-rm>Remove</button>
+    <div class="grid2">
+      <div class="field"><label>Label</label><input data-label></div>
+      <div class="field"><label>Icon</label><input data-icon value="globe"></div>
+      <div class="field"><label>URL</label><input data-url></div>
+      <div class="field"><label>Handle</label><input data-handle></div>
+    </div>`;
+  rep.appendChild(div);
+  div.querySelector('[data-rm]').onclick = () => div.remove();
+};
+
+/* ============ SAVE HANDLERS ============ */
+$$('[data-save]').forEach(btn => btn.addEventListener('click', async () => {
+  const section = btn.dataset.save;
+  let payload = {};
+
+  if(section === 'hero'){
+    payload.hero = {
+      line1: $('#heroLine1').value.trim() || 'SURAJ',
+      line2: $('#heroLine2').value.trim() || 'KUMAR',
+      role: $('#heroRole').value.trim(),
+      quote: $('#heroQuote').value.trim(),
+      btn1Text: $('#heroBtn1Text').value.trim() || 'Explore',
+      btn1Link: $('#heroBtn1Link').value.trim() || '#projects',
+      btn2Text: $('#heroBtn2Text').value.trim() || 'Contact',
+      btn2Link: $('#heroBtn2Link').value.trim() || '#contact',
+      keywords: $('#heroKeywords').value.split(',').map(x=>x.trim()).filter(Boolean)
+    };
+  }
+  else if(section === 'about'){
+    payload.about = {
+      intro: $('#aboutIntro').value.trim(),
+      p2: $('#aboutP2').value.trim(),
+      p3: $('#aboutP3').value.trim(),
+      bullets: $$('#aboutBullets [data-bullet]').map(d => d.querySelector('[data-bullet-input]').value.trim()).filter(Boolean),
+      portrait: $('#aboutPortrait').value.trim()
+    };
+  }
+  else if(section === 'skills'){
+    payload.skills = $$('#skillsRepeater [data-skill]').map(el => ({
+      category: el.querySelector('[data-cat]').value.trim(),
+      tags: getTags(el)
+    })).filter(s => s.category);
+  }
+  else if(section === 'projects'){
+    payload.projects = $$('#projectsRepeater [data-project]').map(el => ({
+      title: el.querySelector('[data-title]').value.trim(),
+      category: el.querySelector('[data-cat]').value.trim(),
+      desc: el.querySelector('[data-desc]').value.trim(),
+      gif: el.querySelector('[data-gif]').value.trim(),
+      link: el.querySelector('[data-link]').value.trim()
+    })).filter(p => p.title);
+  }
+  else if(section === 'education'){
+    payload.education = $$('#educationRepeater [data-edu]').map(el => ({
+      school: el.querySelector('[data-school]').value.trim(),
+      detail: el.querySelector('[data-detail]').value.trim()
+    })).filter(e => e.school);
+  }
+  else if(section === 'interests'){
+    payload.interests = $$('#interestsRepeater [data-interest]').map(el => el.querySelector('[data-interest-input]').value.trim()).filter(Boolean);
+  }
+  else if(section === 'contact'){
+    payload.contact = {
+      email: $('#contactEmail').value.trim(),
+      heading: $('#contactHeading').value.trim(),
+      socials: $$('#socialRepeater [data-social]').map(el => ({
+        label: el.querySelector('[data-label]').value.trim(),
+        icon: el.querySelector('[data-icon]').value.trim() || 'globe',
+        url: el.querySelector('[data-url]').value.trim(),
+        handle: el.querySelector('[data-handle]').value.trim()
+      })).filter(s => s.label && s.url)
+    };
+  }
+
+  btn.disabled = true; const orig = btn.textContent; btn.textContent = 'Saving…';
+  try {
+    await setDoc(doc(db, 'portfolio', 'main'), payload, { merge: true });
+    P = { ...P, ...payload };
+    showToast('✓ ' + section.charAt(0).toUpperCase() + section.slice(1) + ' saved');
+  } catch(e){
+    showToast('Save failed: ' + e.message, false);
+  } finally {
+    btn.disabled = false; btn.textContent = orig;
+  }
+}));
+</script>
+</body>
+</html>
